@@ -1,5 +1,5 @@
 import unittest
-from textnode import TextNode, TextType
+from textnode import TextNode, TextType, text_node_to_html_node
 
 
 class TestTextNode(unittest.TestCase):
@@ -21,6 +21,29 @@ class TestTextNode(unittest.TestCase):
     def test_url_none(self):
         node = TextNode("Anchor", TextType.LINK)
         self.assertIsNone(node.url)
+
+    def test_text(self):
+        node = TextNode("This is a text node", TextType.TEXT)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, None)
+        self.assertEqual(html_node.value, "This is a text node")
+
+    def test_textLink(self):
+        node = TextNode("Visit Boot.dev", TextType.LINK, "https://www.boot.dev")
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "a")
+        self.assertEqual(html_node.props, {"href": "https://www.boot.dev"})
+
+    def test_textImage(self):
+        expected_props = {
+            "src": "https://example.com/dog.png",
+            "alt": "a cute dog",
+        }
+        node = TextNode("a cute dog", TextType.IMAGE, "https://example.com/dog.png")
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "img")
+        self.assertEqual(html_node.value, "")
+        self.assertEqual(html_node.props, expected_props)
 
 
 if __name__ == "__main__":
